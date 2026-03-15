@@ -11,14 +11,29 @@ CCIL_URL = (
 TENORS = ['1M','2M','3M','6M','9M','1Y','2Y','3Y','4Y','5Y','7Y','10Y']
 
 class Handler(BaseHTTPRequestHandler):
+
     def do_GET(self):
+        self.handle_request()
+
+    def do_POST(self):
+        self.handle_request()
+
+    def do_OPTIONS(self):
+        self.send_response(200)
+        self.send_header('Access-Control-Allow-Origin', '*')
+        self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+        self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+        self.end_headers()
+
+    def handle_request(self):
         try:
             req = urllib.request.Request(CCIL_URL, method='POST',
                 headers={
                     'Content-Type': 'application/x-www-form-urlencoded',
-                    'Referer': 'https://www.ccilindia.com/interbank-inr-interest-rate-swaps'
+                    'Referer': 'https://www.ccilindia.com/interbank-inr-interest-rate-swaps',
+                    'User-Agent': 'Mozilla/5.0'
                 })
-            with urllib.request.urlopen(req, timeout=10) as r:
+            with urllib.request.urlopen(req, timeout=15) as r:
                 data = json.loads(r.read())
 
             raw = data['resultMiborOis']
@@ -55,6 +70,6 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
-port = int(os.environ.get('PORT', 7600))
+port = int(os.environ.get('PORT', 10000))
 print('CCIL proxy running on port', port)
 HTTPServer(('', port), Handler).serve_forever()
