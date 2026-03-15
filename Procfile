@@ -1,1 +1,1 @@
-web: python ccil_proxy.py
+web: python -u ccil_proxy.py
